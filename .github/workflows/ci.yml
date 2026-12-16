@@ -36,6 +36,11 @@ jobs:
           echo "Using $SDKMANAGER"
           yes | "$SDKMANAGER" --install "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
 
+      # 从 Windows 提交上来的仓库里 gradlew 常常丢可执行位（100644），
+      # 直接 ./gradlew 会 Permission denied。这里显式补一次，不依赖仓库里的 mode。
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
 

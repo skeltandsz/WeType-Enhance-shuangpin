@@ -35,15 +35,41 @@ jobs:
           echo "Using $SDKMANAGER"
           yes | "$SDKMANAGER" --install "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
 
-      - name: Decode signing keystore
+      # 签名是「有则用、无则降级」的可选项：
+      # - 手动触发 / PR / 没配密钥的仓库：用临时调试密钥签出一个能装的包，流程不红；
+      # - 打 tag 发布：必须真签名，否则用户装了调试签名的包之后再装正式包会被拒（签名不一致）。
+      - name: Resolve signing mode
+        id: keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          REF_TYPE: ${{ github.ref_type }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::secret ANDROID_KEYSTORE_BASE64 is not set"
-            exit 1
+          MISSING=""
+          if [ -z "$KEYSTORE_BASE64" ]; then MISSING="$MISSING ANDROID_KEYSTORE_BASE64"; fi
+          if [ -z "$KEYSTORE_PASSWORD" ]; then MISSING="$MISSING ANDROID_KEYSTORE_PASSWORD"; fi
+          if [ -z "$KEY_ALIAS" ]; then MISSING="$MISSING ANDROID_KEY_ALIAS"; fi
+          if [ -z "$KEY_PASSWORD" ]; then MISSING="$MISSING ANDROID_KEY_PASSWORD"; fi
+
+          if [ -n "$MISSING" ]; then
+            if [ "$REF_TYPE" = "tag" ]; then
+              echo "::error::发布 tag 需要配置签名密钥，缺少:$MISSING"
+              exit 1
+            fi
+            echo "signing=debug" >> "$GITHUB_OUTPUT"
+            echo "::warning::缺少$MISSING，本次改用临时调试密钥签名，产物只适合自己测试安装，不能覆盖已安装的正式版。"
+            exit 0
           fi
+
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          echo "signing=release" >> "$GITHUB_OUTPUT"
+
+      # Windows 上提交的仓库里 gradlew 常常丢可执行位（100644），
+      # 直接 ./gradlew 会 Permission denied，这里显式补一次。
+      - name: Make gradlew executable
+        run: chmod +x gradlew
 
       - name: Build unsigned release APK
         run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
@@ -58,29 +84,66 @@ jobs:
           echo "Detected versionName=$VERSION_NAME versionCode=$VERSION_CODE"
 
       - name: Zipalign and sign
+        id: sign
         env:
+          SIGNING: ${{ steps.keystore.outputs.signing }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           BT="$ANDROID_HOME/build-tools/37.0.0"
-          UNSIGNED="app/build/outputs/apk/release/WeType_Enhance-${{ steps.version.outputs.name }}_release.apk"
+          VERSION="${{ steps.version.outputs.name }}"
+          UNSIGNED="app/build/outputs/apk/release/WeType_Enhance-${VERSION}_release.apk"
           ALIGNED="$RUNNER_TEMP/aligned.apk"
-          SIGNED="$GITHUB_WORKSPACE/WeType_Enhance-${{ steps.version.outputs.name }}-signed.apk"
+          if [ ! -f "$UNSIGNED" ]; then
+            echo "::error::找不到未签名产物 $UNSIGNED"
+            exit 1
+          fi
           "$BT/zipalign" -p 4 "$UNSIGNED" "$ALIGNED"
+
+          if [ "$SIGNING" = "release" ]; then
+            KEYSTORE="$RUNNER_TEMP/release.keystore"
+            SUFFIX="signed"
+          else
+            # 临时密钥：每次运行现生成，只活在这次 job 里，从不出仓库。
+            KEYSTORE="$RUNNER_TEMP/debug.keystore"
+            SUFFIX="debug-signed"
+            KEY_ALIAS="debugkey"
+            KEYSTORE_PASSWORD="android"
+            KEY_PASSWORD="android"
+            keytool -genkeypair -keystore "$KEYSTORE" \
+              -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+              -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 3650 \
+              -dname "CN=WeType Enhance Debug, O=Local, C=CN"
+          fi
+
+          SIGNED="$GITHUB_WORKSPACE/WeType_Enhance-${VERSION}-${SUFFIX}.apk"
           "$BT/apksigner" sign \
-            --ks "$RUNNER_TEMP/release.keystore" \
+            --ks "$KEYSTORE" \
             --ks-pass "pass:$KEYSTORE_PASSWORD" \
             --key-pass "pass:$KEY_PASSWORD" \
             --ks-key-alias "$KEY_ALIAS" \
             --out "$SIGNED" "$ALIGNED"
           "$BT/apksigner" verify --print-certs "$SIGNED"
+
           echo "SIGNED_APK=$SIGNED" >> "$GITHUB_ENV"
+          echo "apk_file=$(basename "$SIGNED")" >> "$GITHUB_OUTPUT"
+          echo "apk_suffix=$SUFFIX" >> "$GITHUB_OUTPUT"
+          {
+            echo "### APK 签名"
+            if [ "$SIGNING" = "release" ]; then
+              echo "- 使用仓库配置的正式密钥签名。"
+            else
+              echo "- 未配置签名密钥，使用本次运行现生成的临时调试密钥。"
+              echo "- 该包只适合本地测试；装过它的机器要先卸载，才能安装正式签名的版本。"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: WeType_Enhance-${{ steps.version.outputs.name }}-signed
+          name: WeType_Enhance-${{ steps.version.outputs.name }}-${{ steps.sign.outputs.apk_suffix }}
           path: ${{ env.SIGNED_APK }}
 
       - name: Create GitHub Release
