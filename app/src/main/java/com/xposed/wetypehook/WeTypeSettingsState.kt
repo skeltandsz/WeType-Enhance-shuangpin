@@ -416,7 +416,7 @@ internal class WeTypeSettingsState(
      * 渲染侧会直接跳过，开了也看不到任何变化。所以开启时把仍是「无预设」的那几类落到默认
      * 预设上；关闭时三类的开关一起关，键盘回到宿主原生观感。
      */
-    fun applyAppearanceMasterEnabled(enabled: Boolean) {
+    fun setAppearanceMasterEnabled(enabled: Boolean) {
         appearanceMasterEnabled = enabled
         selectEdgeHighlightEnabled(enabled)
         selectSystemMaterialEnabled(enabled)
