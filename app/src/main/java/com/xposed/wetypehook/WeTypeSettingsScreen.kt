@@ -233,7 +233,7 @@ private fun WeTypeSettingsState.WeTypeSettingsScaffold() {
                             0 -> {
                                 AppearanceTabContent(
                                     masterEnabled = appearanceMasterEnabled,
-                                    onMasterEnabledChange = ::applyAppearanceMasterEnabled,
+                                    onMasterEnabledChange = ::setAppearanceMasterEnabled,
                                     wallpaperName = previewWallpaperName,
                                     onPickWallpaper = ::pickPreviewWallpaper,
                                     onClearWallpaper = ::clearPreviewWallpaper,
