@@ -59,7 +59,7 @@ internal object XiaoheFinalHints {
         'y' to Hint("un"),
         'u' to Hint("u"),
         'i' to Hint("i"),
-        'o' to Hint("o", "uo"),
+        'o' to Hint("uo", "o"),
         'p' to Hint("ie"),
         'a' to Hint("a"),
         's' to Hint("ong", "iong"),
