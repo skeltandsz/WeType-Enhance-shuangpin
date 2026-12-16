@@ -60,7 +60,19 @@
 - 可视化键位表，点按任意按键即可指定动作
 - 两种键盘布局分别提供触觉反馈与触发阈值
 - 角标提示可调字号、不透明度、顶部 / 底部位置与四向边距
-- 小鹤双拼韵母提示：26 键键帽下方直接印该键的韵母，替换下滑手势角标；O / S / K / L / X / V 六个一键两韵母的键可二选一显示哪个
+- 小鹤双拼韵母提示：26 键键帽下方直接印该键的韵母，替换下滑手势角标；O / S / K / L / X / V 六个一键两韵母的键可二选一显示哪个（详见下表）
+
+#### 小鹤双拼韵母提示
+
+开启后，QWERTY 全键盘的 26 个字母键会在键帽下方显示对应韵母，直接替换该键的下滑手势角标；非字母键不显示。O / S / K / L / X / V 六个键各有两个写法，默认画斜杠前那个，可在设置里切到斜杠后那个；选择会随配置一起保存，并随备份 / WebDAV 同步。
+
+| 排 | 键位与韵母（默认 / 二选一） |
+| :--- | :--- |
+| 上排 | q(iu) w(ei) e(e) r(uan) t(ue) y(un) u(u) i(i) o(uo/o) p(ie) |
+| 中排 | a(a) s(ong/iong) d(ai) f(en) g(eng) h(ang) j(an) k(ing/uai) l(iang/uang) |
+| 下排 | z(ou) x(ua/ia) c(ao) v(ui/ü) b(in) n(iao) m(ian) |
+
+`üe / üan / ün` 与 `ue / uan / un` 是同一韵母的两种写法，所以 T / R / Y 三键只给一个写法，不参与二选一。
 
 ### 功能增强
 
@@ -134,7 +146,7 @@
 <details>
 <summary>这个仓库和上游是什么关系？</summary>
 
-本仓库 Fork 自 [NEORUAA/WeType_UI_Enhanced](https://github.com/NEORUAA/WeType_UI_Enhanced)，上游提供界面美化与 MIUI 解锁的基础实现；这里在其上增加了按键手势、剪贴板搜索与增强、Logo / 字体替换等能力。
+本仓库基于 [Costben/WeType-Enhance](https://github.com/Costben/WeType-Enhance) 继续开发，其上游为 [NEORUAA/WeType_UI_Enhanced](https://github.com/NEORUAA/WeType_UI_Enhanced)。Costben 的项目提供界面美化与 MIUI 解锁的基础实现；这里在其上增加了按键手势、小鹤双拼韵母提示、剪贴板搜索与增强、Logo / 字体替换等能力。
 
 </details>
 
@@ -164,6 +176,7 @@
 
 ## 上游与致谢
 
+- 源代码来源：[Costben/WeType-Enhance](https://github.com/Costben/WeType-Enhance)，本仓库在该项目基础上继续开发，小鹤双拼韵母提示为后续新增能力。
 - 上游项目：[NEORUAA/WeType_UI_Enhanced](https://github.com/NEORUAA/WeType_UI_Enhanced)，感谢原作者打下界面美化与 MIUI 解锁的基础。
 - [MIUI_IME_Unlock (MIT)](https://github.com/RC1844/MIUI_IME_Unlock)：MIUI 全面屏优化限制的解锁实现。
 - [miuix](https://github.com/compose-miuix-ui/miuix)：设置页使用的 Compose UI 组件库。

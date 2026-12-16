@@ -18,7 +18,7 @@ class XiaoheFinalHintsTest {
     fun everyLetterKeyCarriesItsFinal() {
         val expected = mapOf(
             'q' to "iu", 'w' to "ei", 'e' to "e", 'r' to "uan", 't' to "ue",
-            'y' to "un", 'u' to "u", 'i' to "i", 'o' to "o", 'p' to "ie",
+            'y' to "un", 'u' to "u", 'i' to "i", 'o' to "uo", 'p' to "ie",
             'a' to "a", 's' to "ong", 'd' to "ai", 'f' to "en", 'g' to "eng",
             'h' to "ang", 'j' to "an", 'k' to "ing", 'l' to "iang",
             'z' to "ou", 'x' to "ua", 'c' to "ao", 'v' to "ui", 'b' to "in",
@@ -38,7 +38,7 @@ class XiaoheFinalHintsTest {
             XiaoheFinalHints.dualKeys
         )
         // 双韵母键的第二个写法，是二选一开关真正要切换的那一档。
-        assertEquals("uo", XiaoheFinalHints.hintOf('o')?.secondary)
+        assertEquals("o", XiaoheFinalHints.hintOf('o')?.secondary)
         assertEquals("iong", XiaoheFinalHints.hintOf('s')?.secondary)
         assertEquals("uai", XiaoheFinalHints.hintOf('k')?.secondary)
         assertEquals("uang", XiaoheFinalHints.hintOf('l')?.secondary)
@@ -61,15 +61,15 @@ class XiaoheFinalHintsTest {
 
     @Test
     fun choicesSwitchWhichFinalIsDrawn() {
-        assertEquals("o", XiaoheFinalHints.hintFor('o'))
-        assertEquals("uo", XiaoheFinalHints.hintFor('o', mapOf('o' to 1)))
-        assertEquals("o", XiaoheFinalHints.hintFor('o', mapOf('o' to 0)))
+        assertEquals("uo", XiaoheFinalHints.hintFor('o'))
+        assertEquals("o", XiaoheFinalHints.hintFor('o', mapOf('o' to 1)))
+        assertEquals("uo", XiaoheFinalHints.hintFor('o', mapOf('o' to 0)))
         // 越界与垃圾值一律回到第一个写法，不画空格子。
-        assertEquals("o", XiaoheFinalHints.hintFor('o', mapOf('o' to 7)))
+        assertEquals("uo", XiaoheFinalHints.hintFor('o', mapOf('o' to 7)))
         // 单韵母键不受二选一影响。
         assertEquals("iu", XiaoheFinalHints.hintFor('q', mapOf('q' to 1)))
         // 大写键也认。
-        assertEquals("uo", XiaoheFinalHints.hintFor('O', mapOf('o' to 1)))
+        assertEquals("o", XiaoheFinalHints.hintFor('O', mapOf('o' to 1)))
     }
 
     @Test

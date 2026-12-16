@@ -16,7 +16,7 @@ import org.json.JSONObject
  * 与通行的小鹤双拼键位图逐键一致（zh→V、ch→I、sh→U 只影响音节首键，韵母键位不受影响）：
  *
  * ```
- * q(iu) w(ei) e(e)  r(uan)   t(ue)  y(un)  u(u) i(i) o(o)   p(ie)
+ * q(iu) w(ei) e(e)  r(uan)   t(ue)  y(un)  u(u) i(i) o(uo)  p(ie)
  * a(a)  s(ong) d(ai) f(en)  g(eng)  h(ang) j(an) k(ing) l(iang)
  * z(ou) x(ua)  c(ao) v(ui)  b(in)   n(iao) m(ian)
  * ```
@@ -26,7 +26,7 @@ import org.json.JSONObject
  *
  * ## 二选一
  *
- * 真正一号键管两个不同韵母的是六个键：`o(o/uo) s(ong/iong) k(ing/uai) l(iang/uang)
+ * 真正一号键管两个不同韵母的是六个键：`o(uo/o) s(ong/iong) k(ing/uai) l(iang/uang)
  * x(ua/ia) v(ui/ü)`。按键位置决定含义本来无歧义，但**提示只有一行**，用户需要看到自己
  * 最常打的那个，于是每个键给一个二选一，缺省显示第一个（图上排在前面的那个）。
  *
